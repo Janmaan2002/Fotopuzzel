@@ -18,23 +18,219 @@
 
 <style>
 
-*{box-sizing:border-box}
+* {
 
-body{background:#f5f0e9;color:#302b27;font-family:Georgia,serif;text-align:center;padding:24px;margin:0}
+  box-sizing: border-box;
 
-main{max-width:480px;margin:auto}
+}
 
-button,select,input{font-size:16px;margin:12px 0;padding:12px;max-width:100%}
+body {
 
-button{background:#302b27;color:white;border:0;border-radius:10px}
+  margin: 0;
 
-#board{display:grid;width:100%;margin:20px auto}
+  padding: 35px 20px;
 
-.tile{background-repeat:no-repeat;box-shadow:inset 0 0 0 1px white;cursor:pointer}
+  background: #f3efe7;
 
-.selected{outline:3px solid #bc3540;outline-offset:-3px}
+  color: #302b26;
 
-textarea{width:100%;height:90px}
+  font-family: Georgia, serif;
+
+  text-align: center;
+
+}
+
+main {
+
+  max-width: 650px;
+
+  margin: auto;
+
+}
+
+h1 {
+
+  font-size: clamp(30px, 7vw, 46px);
+
+  line-height: 1.15;
+
+  margin: 15px 0 25px;
+
+}
+
+p {
+
+  font-size: 19px;
+
+  line-height: 1.5;
+
+}
+
+label {
+
+  display: block;
+
+  font-size: 19px;
+
+  margin: 25px 0 15px;
+
+}
+
+input, select, button, textarea {
+
+  font-size: 17px;
+
+}
+
+input {
+
+  max-width: 100%;
+
+  margin: 25px 0 15px;
+
+}
+
+select {
+
+  padding: 12px;
+
+  border-radius: 10px;
+
+  border: 1px solid white;
+
+  background: #e7e5e2;
+
+  color: #302b26;
+
+}
+
+button {
+
+  background: #302b26;
+
+  color: white;
+
+  padding: 15px 20px;
+
+  border: none;
+
+  border-radius: 12px;
+
+  margin: 15px 0;
+
+  cursor: pointer;
+
+}
+
+button:disabled {
+
+  opacity: 0.5;
+
+}
+
+textarea {
+
+  width: 100%;
+
+  height: 75px;
+
+  border: 1px solid #ccc;
+
+  border-radius: 8px;
+
+  padding: 10px;
+
+  margin-top: 15px;
+
+}
+
+#board {
+
+  display: grid;
+
+  width: 100%;
+
+  max-width: 500px;
+
+  margin: 25px auto;
+
+  overflow: hidden;
+
+  gap: 0;
+
+}
+
+.tile {
+
+  width: 100%;
+
+  height: 100%;
+
+  padding: 0;
+
+  margin: 0;
+
+  min-width: 0;
+
+  min-height: 0;
+
+  border: 1px solid #f3efe7;
+
+  border-radius: 0;
+
+  background-repeat: no-repeat;
+
+  touch-action: manipulation;
+
+  cursor: pointer;
+
+}
+
+.tile.selected {
+
+  outline: 3px solid #bc3540;
+
+  outline-offset: -3px;
+
+  z-index: 1;
+
+}
+
+#board.solved .tile {
+
+  border: none;
+
+}
+
+#message {
+
+  font-size: 22px;
+
+  margin-top: 20px;
+
+}
+
+.small {
+
+  font-size: 14px;
+
+  color: #70665e;
+
+}
+
+#result {
+
+  margin-top: 15px;
+
+  overflow-wrap: anywhere;
+
+}
+
+[hidden] {
+
+  display: none !important;
+
+}
 
 </style>
 
@@ -50,41 +246,75 @@ textarea{width:100%;height:90px}
 
 <p>Maak je persoonlijke fotopuzzel.</p>
 
-<input id="photo" type="file" accept="image/*">
+<input type="file" id="photo" accept="image/*">
 
-<p>Aantal stukjes</p>
+<label for="pieces">Aantal stukjes</label>
 
-<select id="level">
+<select id="pieces">
 
-<option value="3">9</option>
+  <option value="3">9</option>
 
-<option value="4" selected>16</option>
+  <option value="4" selected>16</option>
 
-<option value="5">25</option>
+  <option value="5">25</option>
 
-<option value="6">36</option>
+  <option value="6">36</option>
 
 </select>
 
-<br>
+<label for="quality">Fotokwaliteit</label>
+
+<select id="quality">
+
+  <option value="standard">Standaard</option>
+
+  <option value="sharp" selected>Scherp</option>
+
+  <option value="extra">Extra scherp</option>
+
+</select>
+
+<p class="small">
+
+Hoe scherper de foto, hoe langer de puzzellink.
+
+</p>
 
 <button id="create">Maak puzzellink</button>
 
-<p id="status"></p>
+<div id="result" hidden>
 
-<textarea id="link" readonly hidden></textarea>
+<p>Je puzzel is klaar!</p>
 
-<button id="copy" hidden>Kopieer link</button>
+<p id="info" class="small"></p>
+
+<textarea id="link" readonly></textarea>
+
+<button id="copy">Kopieer puzzellink</button>
+
+<button id="share" hidden>Deel puzzellink</button>
+
+<p id="status" class="small"></p>
+
+</div>
+
+<p id="error" class="small"></p>
 
 </section>
 
-<section id="game" hidden>
+<section id="player" hidden>
 
-<p id="message">Nieuwsgierig? Aan de slag dan...</p>
+<p id="intro">Nieuwsgierig? Aan de slag dan...</p>
 
 <div id="board"></div>
 
-<p id="instructions">Tik twee stukjes aan om ze te wisselen.</p>
+<p id="message"></p>
+
+<p id="instructions" class="small">
+
+Tik twee stukjes aan om ze te wisselen.
+
+</p>
 
 </section>
 
@@ -92,289 +322,525 @@ textarea{width:100%;height:90px}
 
 <script>
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-function b64(a){
+const settings = {
 
-return btoa(Array.from(new Uint8Array(a),x=>String.fromCharCode(x)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  standard: {
 
-}
+    size: 160,
 
-function bytes(s){
+    quality: 0.45
 
-return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  },
 
-}
+  sharp: {
 
-$('create').onclick=async()=>{
+    size: 320,
 
-$('link').hidden=true;
+    quality: 0.72
 
-$('copy').hidden=true;
+  },
 
-try{
+  extra: {
 
-const f=$('photo').files[0];
+    size: 640,
 
-if(!f){
+    quality: 0.85
 
-$('status').textContent='Kies eerst een foto.';
-
-return;
-
-}
-
-$('status').textContent='Foto verkleinen...';
-
-const img=new Image();
-
-const u=URL.createObjectURL(f);
-
-try{
-
-img.src=u;
-
-await img.decode();
-
-}finally{
-
-URL.revokeObjectURL(u);
-
-}
-
-const c=document.createElement('canvas');
-
-let size=320;
-
-let quality=0.55;
-
-let jpg;
-
-for(let i=0;i<30;i++){
-
-const scale=Math.min(1,size/Math.max(img.width,img.height));
-
-c.width=Math.max(1,Math.round(img.width*scale));
-
-c.height=Math.max(1,Math.round(img.height*scale));
-
-const ctx=c.getContext('2d');
-
-ctx.fillStyle='white';
-
-ctx.fillRect(0,0,c.width,c.height);
-
-ctx.drawImage(img,0,0,c.width,c.height);
-
-jpg=bytes(c.toDataURL('image/jpeg',quality).split(',')[1]);
-
-if(jpg.length<=2400)break;
-
-if(quality>0.3){
-
-quality-=0.05;
-
-}else{
-
-size=Math.round(size*0.85);
-
-}
-
-}
-
-if(jpg.length>2400){
-
-throw Error('Foto kan niet voldoende worden verkleind.');
-
-}
-
-const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
-
-const iv=crypto.getRandomValues(new Uint8Array(12));
-
-const data=new Uint8Array(jpg.length+1);
-
-data[0]=Number($('level').value);
-
-data.set(jpg,1);
-
-const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);
-
-const raw=await crypto.subtle.exportKey('raw',key);
-
-const link=location.origin+location.pathname+'#'+[b64(raw),b64(iv),b64(encrypted)].join('.');
-
-$('link').value=link;
-
-$('link').hidden=false;
-
-$('copy').hidden=false;
-
-$('status').textContent='Klaar! Link bevat '+link.length+' tekens.';
-
-}catch(e){
-
-$('status').textContent='Maken mislukt: '+e.message;
-
-}
+  }
 
 };
 
-$('copy').onclick=async()=>{
+function toBase64Url(value) {
 
-try{
+  return value
 
-await navigator.clipboard.writeText($('link').value);
+    .replace(/\+/g, "-")
 
-$('status').textContent='Link gekopieerd!';
+    .replace(/\//g, "_")
 
-}catch(e){
-
-$('link').select();
-
-$('status').textContent='Kopieer de link handmatig.';
+    .replace(/=+$/g, "");
 
 }
 
-};
+function fromBase64Url(value) {
 
-async function play(){
+  let result = value
 
-if(!location.hash)return;
+    .replace(/-/g, "+")
 
-$('maker').hidden=true;
+    .replace(/_/g, "/");
 
-$('game').hidden=false;
+  while (result.length % 4) {
 
-let stage='Link controleren';
+    result += "=";
 
-try{
+  }
 
-const parts=location.hash.slice(1).split('.');
-
-if(parts.length!==3)throw Error('Link is onvolledig.');
-
-const [k,v,d]=parts;
-
-stage='Ontsleutelen';
-
-const key=await crypto.subtle.importKey('raw',bytes(k),'AES-GCM',false,['decrypt']);
-
-const p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v)},key,bytes(d)));
-
-const n=p[0];
-
-if(![3,4,5,6].includes(n))throw Error('Ongeldige puzzel.');
-
-stage='Foto openen';
-
-const src='data:image/jpeg;base64,'+btoa(Array.from(p.slice(1),x=>String.fromCharCode(x)).join(''));
-
-const img=new Image();
-
-img.src=src;
-
-await img.decode();
-
-try{
-
-history.replaceState(null,'',location.pathname);
-
-}catch(e){}
-
-stage='Puzzel opbouwen';
-
-const a=Array.from({length:n*n},(_,i)=>i);
-
-do{
-
-for(let i=a.length-1;i>0;i--){
-
-const j=Math.floor(Math.random()*(i+1));
-
-[a[i],a[j]]=[a[j],a[i]];
+  return result;
 
 }
 
-}while(a.every((v,i)=>v===i));
+function loadImage(src) {
 
-let selected=-1;
+  return new Promise((resolve, reject) => {
 
-const board=$('board');
+    const img = new Image();
 
-board.style.gridTemplateColumns='repeat('+n+',1fr)';
+    img.onload = () => resolve(img);
 
-function draw(){
+    img.onerror = reject;
 
-board.replaceChildren();
+    img.src = src;
 
-a.forEach((v,i)=>{
-
-const t=document.createElement('div');
-
-t.className='tile'+(i===selected?' selected':'');
-
-t.style.aspectRatio=img.width+'/'+img.height;
-
-t.style.backgroundImage='url("'+src+'")';
-
-t.style.backgroundSize=(n*100)+'% '+(n*100)+'%';
-
-t.style.backgroundPosition=((v%n)*100/(n-1))+'% '+(Math.floor(v/n)*100/(n-1))+'%';
-
-t.onclick=()=>{
-
-if(selected===-1){
-
-selected=i;
-
-draw();
-
-return;
+  });
 
 }
 
-[a[selected],a[i]]=[a[i],a[selected]];
+$("photo").addEventListener("change", () => {
 
-selected=-1;
+  $("result").hidden = true;
 
-draw();
-
-if(a.every((v,j)=>v===j)){
-
-$('message').textContent='Goed gedaan... 😘';
-
-$('instructions').hidden=true;
-
-img.style.width='100%';
-
-board.style.display='block';
-
-board.replaceChildren(img);
-
-}
-
-};
-
-board.append(t);
+  $("error").textContent = "";
 
 });
 
+$("quality").addEventListener("change", () => {
+
+  $("result").hidden = true;
+
+});
+
+$("pieces").addEventListener("change", () => {
+
+  $("result").hidden = true;
+
+});
+
+$("create").addEventListener("click", async () => {
+
+  const file = $("photo").files[0];
+
+  $("error").textContent = "";
+
+  $("result").hidden = true;
+
+  if (!file) {
+
+    $("error").textContent = "Kies eerst een foto.";
+
+    return;
+
+  }
+
+  $("create").disabled = true;
+
+  $("create").textContent = "Even geduld...";
+
+  let objectUrl;
+
+  try {
+
+    objectUrl = URL.createObjectURL(file);
+
+    const img = await loadImage(objectUrl);
+
+    const config = settings[$("quality").value];
+
+    const scale = Math.min(
+
+      1,
+
+      config.size / Math.max(img.width, img.height)
+
+    );
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.max(
+
+      1,
+
+      Math.round(img.width * scale)
+
+    );
+
+    canvas.height = Math.max(
+
+      1,
+
+      Math.round(img.height * scale)
+
+    );
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.fillRect(
+
+      0, 0,
+
+      canvas.width,
+
+      canvas.height
+
+    );
+
+    ctx.imageSmoothingEnabled = true;
+
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.drawImage(
+
+      img,
+
+      0, 0,
+
+      canvas.width,
+
+      canvas.height
+
+    );
+
+    const jpeg = canvas.toDataURL(
+
+      "image/jpeg",
+
+      config.quality
+
+    );
+
+    const imageData = toBase64Url(
+
+      jpeg.split(",")[1]
+
+    );
+
+    const n = $("pieces").value;
+
+    const base = location.href.split("#")[0].split("?")[0];
+
+    const link = base + "#v2." + n + "." + imageData;
+
+    $("link").value = link;
+
+    $("info").textContent =
+
+      "Foto: " +
+
+      canvas.width + " × " +
+
+      canvas.height + " pixels. " +
+
+      "Link: " +
+
+      link.length.toLocaleString("nl-NL") +
+
+      " tekens.";
+
+    $("status").textContent = "";
+
+    $("result").hidden = false;
+
+    $("share").hidden = !navigator.share;
+
+  } catch (error) {
+
+    $("error").textContent =
+
+      "Deze foto kon niet worden verwerkt. Probeer een andere foto.";
+
+  } finally {
+
+    if (objectUrl) {
+
+      URL.revokeObjectURL(objectUrl);
+
+    }
+
+    $("create").disabled = false;
+
+    $("create").textContent = "Maak puzzellink";
+
+  }
+
+});
+
+$("copy").addEventListener("click", async () => {
+
+  try {
+
+    await navigator.clipboard.writeText(
+
+      $("link").value
+
+    );
+
+    $("status").textContent =
+
+      "Gekopieerd! Plak de link nu in Signal.";
+
+  } catch (error) {
+
+    $("link").focus();
+
+    $("link").select();
+
+    $("link").setSelectionRange(
+
+      0,
+
+      $("link").value.length
+
+    );
+
+    $("status").textContent =
+
+      "Kopieer de geselecteerde link handmatig.";
+
+  }
+
+});
+
+$("share").addEventListener("click", async () => {
+
+  try {
+
+    await navigator.share({
+
+      text: $("link").value
+
+    });
+
+  } catch (error) {
+
+    if (error.name !== "AbortError") {
+
+      $("status").textContent =
+
+        "Delen lukt niet. Gebruik Kopieer puzzellink.";
+
+    }
+
+  }
+
+});
+
+function shuffle(array) {
+
+  for (let i = array.length - 1; i > 0; i--) {
+
+    const j = Math.floor(
+
+      Math.random() * (i + 1)
+
+    );
+
+    [array[i], array[j]] =
+
+      [array[j], array[i]];
+
+  }
+
+  return array;
+
 }
 
-draw();
+async function startPuzzle() {
 
-}catch(e){
+  const hash = location.hash.slice(1);
 
-$('message').textContent=stage+' mislukt. '+e.message+' Ontvangen tekens: '+location.hash.length;
+  if (!hash) return;
 
-$('instructions').hidden=true;
+  $("maker").hidden = true;
+
+  $("player").hidden = false;
+
+  try {
+
+    const parts = hash.split(".");
+
+    if (
+
+      parts.length !== 3 ||
+
+      parts[0] !== "v2"
+
+    ) {
+
+      throw new Error("Ongeldige link");
+
+    }
+
+    const n = Number(parts[1]);
+
+    if (![3, 4, 5, 6].includes(n)) {
+
+      throw new Error("Ongeldige puzzel");
+
+    }
+
+    const src =
+
+      "data:image/jpeg;base64," +
+
+      fromBase64Url(parts[2]);
+
+    const img = await loadImage(src);
+
+    const board = $("board");
+
+    board.style.gridTemplateColumns =
+
+      `repeat(${n}, 1fr)`;
+
+    board.style.gridTemplateRows =
+
+      `repeat(${n}, 1fr)`;
+
+    board.style.aspectRatio =
+
+      `${img.width} / ${img.height}`;
+
+    let order = shuffle(
+
+      Array.from(
+
+        { length: n * n },
+
+        (_, i) => i
+
+      )
+
+    );
+
+    if (order.every((v, i) => v === i)) {
+
+      [order[0], order[1]] =
+
+        [order[1], order[0]];
+
+    }
+
+    let selected = null;
+
+    let solved = false;
+
+    function render() {
+
+      board.innerHTML = "";
+
+      order.forEach((piece, index) => {
+
+        const tile =
+
+          document.createElement("button");
+
+        tile.className = "tile";
+
+        tile.type = "button";
+
+        tile.setAttribute(
+
+          "aria-label",
+
+          "Puzzelstukje " + (index + 1)
+
+        );
+
+        if (selected === index) {
+
+          tile.classList.add("selected");
+
+        }
+
+        const x = piece % n;
+
+        const y = Math.floor(piece / n);
+
+        tile.style.backgroundImage =
+
+          `url("${src}")`;
+
+        tile.style.backgroundSize =
+
+          `${n * 100}% ${n * 100}%`;
+
+        tile.style.backgroundPosition =
+
+          `${x * 100 / (n - 1)}% ` +
+
+          `${y * 100 / (n - 1)}%`;
+
+        tile.addEventListener("click", () => {
+
+          if (solved) return;
+
+          if (selected === null) {
+
+            selected = index;
+
+          } else if (selected === index) {
+
+            selected = null;
+
+          } else {
+
+            [order[selected], order[index]] =
+
+              [order[index], order[selected]];
+
+            selected = null;
+
+            if (order.every((v, i) => v === i)) {
+
+              solved = true;
+
+              board.classList.add("solved");
+
+              $("message").textContent =
+
+                "Goed gedaan! 😉";
+
+              $("instructions").hidden = true;
+
+              $("intro").hidden = true;
+
+            }
+
+          }
+
+          render();
+
+        });
+
+        board.appendChild(tile);
+
+      });
+
+    }
+
+    render();
+
+  } catch (error) {
+
+    $("intro").textContent =
+
+      "Deze puzzellink kon niet worden geopend.";
+
+    $("instructions").hidden = true;
+
+    $("message").textContent =
+
+      "Vraag de afzender om een nieuwe link.";
+
+  }
 
 }
 
-}
-
-play();
+startPuzzle();
 
 </script>
 
