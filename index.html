@@ -1,0 +1,277 @@
+
+
+<!DOCTYPE html>
+
+<html lang="nl">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="referrer" content="no-referrer">
+
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+
+<title>Je moet er wel eerst wat voor doen...</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{background:#f5f0e9;color:#302b27;font-family:Georgia,serif;text-align:center;padding:24px;margin:0}
+
+main{max-width:480px;margin:auto}
+
+button,select,input{font-size:16px;margin:12px 0;padding:12px;max-width:100%}
+
+button{background:#302b27;color:white;border:0;border-radius:10px}
+
+#board{display:grid;width:100%;margin:20px auto}
+
+.tile{background-repeat:no-repeat;border:1px solid #fff;cursor:pointer;aspect-ratio:1}
+
+.selected{outline:3px solid #bc3540;outline-offset:-3px}
+
+textarea{width:100%;height:90px}
+
+</style>
+
+</head>
+
+<body>
+
+<main>
+
+<h1>Je moet er wel eerst wat voor doen...</h1>
+
+<section id="maker">
+
+<p>Maak je persoonlijke fotopuzzel.</p>
+
+<input id="photo" type="file" accept="image/*">
+
+<p>Aantal stukjes</p>
+
+<select id="level">
+
+<option value="3">9</option>
+
+<option value="4" selected>16</option>
+
+<option value="5">25</option>
+
+<option value="6">36</option>
+
+</select>
+
+<br>
+
+<button id="create">Maak puzzellink</button>
+
+<p id="status"></p>
+
+<textarea id="link" readonly hidden></textarea>
+
+<button id="copy" hidden>Kopieer link</button>
+
+</section>
+
+<section id="game" hidden>
+
+<p id="message">Nieuwsgierig? Aan de slag dan...</p>
+
+<div id="board"></div>
+
+<p>Tik twee stukjes aan om ze te wisselen.</p>
+
+</section>
+
+</main>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const enc=new TextEncoder();
+
+const dec=new TextDecoder();
+
+function b64(a){
+
+return btoa(Array.from(new Uint8Array(a),x=>String.fromCharCode(x)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+
+}
+
+function bytes(s){
+
+return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+
+}
+
+$('create').onclick=async()=>{
+
+try{
+
+const f=$('photo').files[0];
+
+if(!f){$('status').textContent='Kies eerst een foto.';return;}
+
+$('status').textContent='Puzzel maken...';
+
+const img=new Image();
+
+const u=URL.createObjectURL(f);
+
+try{img.src=u;await img.decode();}
+
+finally{URL.revokeObjectURL(u);}
+
+const c=document.createElement('canvas');
+
+const scale=Math.min(1,640/Math.max(img.width,img.height));
+
+c.width=Math.round(img.width*scale);
+
+c.height=Math.round(img.height*scale);
+
+c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+
+const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt']);
+
+const iv=crypto.getRandomValues(new Uint8Array(12));
+
+const data=enc.encode(JSON.stringify({n:Number($('level').value),image:c.toDataURL('image/jpeg',0.65),w:c.width,h:c.height}));
+
+const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,data);
+
+const raw=await crypto.subtle.exportKey('raw',key);
+
+$('link').value=location.origin+location.pathname+'#'+[b64(raw),b64(iv),b64(encrypted)].join('.');
+
+$('link').hidden=false;
+
+$('copy').hidden=false;
+
+$('status').textContent='Klaar! Deel de link uitsluitend met de ontvanger.';
+
+}catch(e){$('status').textContent='Maken mislukt: '+e.message;}
+
+};
+
+$('copy').onclick=async()=>{
+
+try{await navigator.clipboard.writeText($('link').value);$('status').textContent='Link gekopieerd.';}
+
+catch(e){$('link').select();$('status').textContent='Kopieer de geselecteerde link handmatig.';}
+
+};
+
+async function play(){
+
+if(!location.hash)return;
+
+$('maker').hidden=true;
+
+$('game').hidden=false;
+
+try{
+
+const [k,v,d]=location.hash.slice(1).split('.');
+
+const key=await crypto.subtle.importKey('raw',bytes(k),'AES-GCM',false,['decrypt']);
+
+const p=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(v)},key,bytes(d))));
+
+history.replaceState(null,'',location.pathname);
+
+const n=p.n;
+
+if(![3,4,5,6].includes(n))throw Error('Ongeldige puzzel');
+
+const a=Array.from({length:n*n},(_,i)=>i);
+
+do{
+
+for(let i=a.length-1;i>0;i--){
+
+const j=Math.floor(Math.random()*(i+1));
+
+[a[i],a[j]]=[a[j],a[i]];
+
+}
+
+}while(a.every((v,i)=>v===i));
+
+let selected=-1;
+
+const board=$('board');
+
+board.style.gridTemplateColumns='repeat('+n+',1fr)';
+
+function draw(){
+
+board.replaceChildren();
+
+a.forEach((v,i)=>{
+
+const t=document.createElement('div');
+
+t.className='tile'+(i===selected?' selected':'');
+
+t.style.aspectRatio=p.w+'/'+p.h;
+
+t.style.backgroundImage='url("'+p.image+'")';
+
+t.style.backgroundSize=(n*100)+'% '+(n*100)+'%';
+
+t.style.backgroundPosition=((v%n)*100/(n-1))+'% '+(Math.floor(v/n)*100/(n-1))+'%';
+
+t.onclick=()=>{
+
+if(selected===-1){selected=i;draw();return;}
+
+[a[selected],a[i]]=[a[i],a[selected]];
+
+selected=-1;
+
+draw();
+
+if(a.every((v,j)=>v===j)){
+
+$('message').textContent='Goed gedaan... 😘';
+
+const im=new Image();
+
+im.src=p.image;
+
+im.style.width='100%';
+
+board.style.display='block';
+
+board.replaceChildren(im);
+
+}
+
+};
+
+board.append(t);
+
+});
+
+}
+
+draw();
+
+}catch(e){$('message').textContent='Deze puzzellink kon niet worden geopend.';}
+
+}
+
+play();
+
+</script>
+
+</body>
+
+</html>
